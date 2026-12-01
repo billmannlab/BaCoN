@@ -1,15 +1,15 @@
 Package: BaCoN
-Title: What the Package Does (One Line, Title Case)
+Title: Balanced Correlation Network for Predicting Gene Buffering
 Version: 0.0.0.9000
 Authors@R: 
-    person("First", "Last", , "first.last@example.com", role = c("aut", "cre"))
-Author: Thomas Rohde
-Description: What the package does (one paragraph).
+    person("Thomas", "Rohde", email = "thomas.rohde@uni-bonn.de",
+           role = c("aut", "cre"), comment = c(ORCID = "0009-0004-5159-4635"))
+Description: Computes balanced correlation networks from gene expression and
+    fitness data to help predict gene buffering relationships. Provides tools
+    for transforming correlation matrices and running a cached analysis pipeline.
 License: MIT + file LICENSE
-comment: ORCID: 0009-0004-5159-4635
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.3
 Imports: 
     abind,
     job,
@@ -17,9 +17,10 @@ Imports:
     stats,
     stringr
 Depends: 
-    R (>= 3.5)
+    R (>= 4.1.0)
 LazyData: true
 Suggests: 
     knitr,
     rmarkdown
 VignetteBuilder: knitr
+Config/roxygen2/version: 8.1.1

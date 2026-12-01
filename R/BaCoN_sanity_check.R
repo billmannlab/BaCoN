@@ -1,4 +1,24 @@
-#' @export BaCoN_sanity_check
+#' Check sampled BaCoN scores
+#'
+#' Recomputes scores for sampled row and column names and compares them with
+#' the corresponding values in a BaCoN matrix.
+#'
+#' @param cormat Correlation matrix with row and column names.
+#' @param bacon_mat BaCoN matrix with matching row and column names.
+#' @param cf Correction factor used to compute the BaCoN matrix.
+#' @param n Number of row names and column names to sample without replacement.
+#'   Must not exceed the number of rows or columns of `cormat`.
+#'
+#' @returns `TRUE` if all non-missing comparisons match, and `FALSE` otherwise.
+#'   Missing comparisons are ignored, so the result can be `TRUE` even when no
+#'   non-missing comparisons are available.
+#' @examples
+#' correlations <- matrix(c(0.2, -0.5, 0.8, 0.1), nrow = 2,
+#'                        dimnames = list(c("gene1", "gene2"),
+#'                                        c("gene3", "gene4")))
+#' scores <- BaCoN(correlations, verbose = FALSE)
+#' BaCoN_sanity_check(correlations, scores, n = 2)
+#' @export
 
 BaCoN_sanity_check <- function(cormat, bacon_mat, cf = 0.05, n = 1000) {
 
