@@ -5,7 +5,7 @@
 \alias{BaCoN-package}
 \title{BaCoN: Balanced Correlation Network for Predicting Gene Buffering}
 \description{
-Computes balanced correlation networks from gene expression and fitness data to help predict gene buffering relationships. Provides tools for transforming correlation matrices and running a cached analysis pipeline.
+Computes balanced correlation networks from gene expression and fitness data to help predict gene buffering relationships. Provides tools for transforming correlation matrices.
 }
 \author{
 \strong{Maintainer}: Thomas Rohde \email{thomas.rohde@uni-bonn.de} (\href{https://orcid.org/0009-0004-5159-4635}{ORCID})
