@@ -11,8 +11,6 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Imports: 
-    abind,
-    job,
     purrr,
     stats,
     stringr
@@ -21,6 +19,9 @@ Depends:
 LazyData: true
 Suggests: 
     knitr,
-    rmarkdown
-VignetteBuilder: knitr
+    quarto,
+    rmarkdown,
+    testthat (>= 3.0.0)
+VignetteBuilder: quarto, knitr
+Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.1

@@ -7,11 +7,12 @@
 #' @param bacon_mat BaCoN matrix with matching row and column names.
 #' @param cf Correction factor used to compute the BaCoN matrix.
 #' @param n Number of row names and column names to sample without replacement.
+#'   Defaults to 1000 or the smaller matrix dimension, whichever is less.
 #'   Must not exceed the number of rows or columns of `cormat`.
 #'
 #' @returns `TRUE` if all non-missing comparisons match, and `FALSE` otherwise.
-#'   Missing comparisons are ignored, so the result can be `TRUE` even when no
-#'   non-missing comparisons are available.
+#'   Missing comparisons are ignored. If no non-missing comparisons are
+#'   available, a warning is issued and `TRUE` is returned.
 #' @examples
 #' correlations <- matrix(c(0.2, -0.5, 0.8, 0.1), nrow = 2,
 #'                        dimnames = list(c("gene1", "gene2"),
@@ -20,7 +21,8 @@
 #' BaCoN_sanity_check(correlations, scores, n = 2)
 #' @export
 
-BaCoN_sanity_check <- function(cormat, bacon_mat, cf = 0.05, n = 1000) {
+BaCoN_sanity_check <- function(cormat, bacon_mat, cf = 0.05,
+                               n = min(1000, nrow(cormat), ncol(cormat))) {
 
   y <- sum(dim(cormat)[1:2])
 
@@ -48,5 +50,7 @@ BaCoN_sanity_check <- function(cormat, bacon_mat, cf = 0.05, n = 1000) {
 #  .d[cor < 0, bacon_check := purrr::map2_dbl(expression_gene, effect_gene,
 #                                             \(.g1, .g2) {-1 + (sum(cormat[.g1,] < cormat[.g1,.g2] + cf, na.rm = T) + sum(cormat[,.g2] < cormat[.g1,.g2] + cf, na.rm = T)) / y})]
 
-  return(all(.x$bacon == .x$bacon_check, na.rm = T))
+  .comparison <- .x$bacon == .x$bacon_check
+  if (!any(!is.na(.comparison))) warning("No non-missing comparisons are available.")
+  return(all(.comparison, na.rm = T))
 }

@@ -35,11 +35,15 @@ NOTE:
 In our manuscript, we suggest to combine `BaCoN` with [Cholesky whitening](https://doi.org/10.1080/00031305.2016.1277159) 
 to achieve better results. 
 
-Please refer to the [vignette](https://github.com/billmannlab/BaCoN/blob/main/vignettes/tutorial.pdf) for a tutorial. 
+Please refer to the [vignette](https://github.com/billmannlab/BaCoN/blob/main/vignettes/tutorial.qmd) for a tutorial. 
 
 # Tutorial
 
-A vignette describing how to predict buffering gene pairs using `BaCoN` can be found [here](https://github.com/billmannlab/BaCoN/blob/main/vignettes/tutorial.pdf). 
+A vignette describing how to predict buffering gene pairs using `BaCoN` can be found [here](https://github.com/billmannlab/BaCoN/blob/main/vignettes/tutorial.qmd). 
+
+To build the vignette locally, install [Quarto](https://quarto.org/docs/get-started/)
+and the R packages `quarto`, `knitr`, and `rmarkdown`. Quarto must be available
+on your system when building the package vignette.
 
 # Citation
 

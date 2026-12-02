@@ -2,9 +2,6 @@
 "_PACKAGE"
 
 ## usethis namespace: start
-#' @importFrom abind abind
-#' @importFrom job export
-#' @importFrom job job
 #' @importFrom purrr imap
 #' @importFrom purrr map
 #' @importFrom purrr map_dbl

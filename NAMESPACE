@@ -3,11 +3,6 @@
 export(BaCoN)
 export(BaCoN_sanity_check)
 export(sort_gene_pairs)
-importFrom(abind,abind)
-importFrom(job,
-  export,
-  job
-)
 importFrom(purrr,
   imap,
   map,
