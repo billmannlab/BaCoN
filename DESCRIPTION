@@ -11,9 +11,14 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Imports: 
+    data.table,
+    dplyr,
+    methods,
     purrr,
     stats,
-    stringr
+    stringr,
+    sva,
+    whitening
 Depends: 
     R (>= 4.1.0)
 LazyData: true

@@ -1,16 +1,20 @@
-#' Transform a correlation matrix into a BaCoN matrix
+#' Calculate BaCoN scores
 #'
 #' Applies the Balanced Correlation Network transformation to a correlation
-#' matrix by comparing each value with values in its row and column.
+#' matrix by comparing each value with values in its row and column. For a
+#' `BufferingPrediction` object, uses its stored correlations, which must first
+#' be computed with [correlate()].
 #'
-#' @param input_matrix A numeric correlation matrix with row and column names.
+#' @param input_matrix A numeric correlation matrix with row and column names,
+#'   or a `BufferingPrediction` object with computed correlations.
 #' @param cf Correction factor used when comparing correlation values.
 #'   Defaults to 0.05.
 #' @param verbose Whether to show progress.
 #'
-#' @returns A matrix of BaCoN scores with the same dimensions and names as
-#'   `input_matrix`. Its `BaCoN_attributes` attribute contains the sum of the
-#'   number of rows and columns as `y`.
+#' @returns For a matrix, a BaCoN score matrix with the same dimensions and
+#'   names. Its `BaCoN_attributes` attribute contains the sum of the number of
+#'   rows and columns as `y`. For a `BufferingPrediction`, an updated object
+#'   containing the scores, accessible with [bacon_scores()].
 #' @examples
 #' correlations <- matrix(c(0.2, -0.5, 0.8, 0.1), nrow = 2,
 #'                        dimnames = list(c("gene1", "gene2"),
@@ -20,7 +24,17 @@
 
 ## ---- BaCoN function ----
 
-BaCoN <- function(
+methods::setGeneric("BaCoN", function(
+  input_matrix,
+  cf = 0.05,
+  verbose = TRUE
+) {
+  methods::standardGeneric("BaCoN")
+}, signature = "input_matrix")
+
+#' @rdname BaCoN
+#' @export
+methods::setMethod("BaCoN", "matrix", function(
   input_matrix,
   cf = 0.05,
   verbose = TRUE
@@ -57,4 +71,5 @@ BaCoN <- function(
   attr(output, "BaCoN_attributes") <- list(y = .y)
 
   return(output)
-}
+})
+

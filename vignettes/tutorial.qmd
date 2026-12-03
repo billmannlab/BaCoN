@@ -88,3 +88,34 @@ original calculation. This is a calculation check, not biological validation.
 set.seed(42)
 BaCoN_sanity_check(correlations, scores, n = 4)
 ```
+
+## Object-oriented workflow with Cholesky whitening
+
+`BufferingPrediction()` keeps the input matrices and their results together.
+It aligns shared cell lines in expression-matrix order and retains the genes in
+each matrix. This example uses more genes than cell lines so that the covariance
+matrix used for whitening can be full rank.
+
+```{r}
+set.seed(43)
+cells <- paste0("cell", 1:6)
+expression_input <- matrix(rnorm(6 * 12), nrow = 6,
+                           dimnames = list(cells, paste0("expression", 1:12)))
+fitness_input <- matrix(rnorm(6 * 10), nrow = 6,
+                        dimnames = list(rev(cells), paste0("fitness", 1:10)))
+
+prediction <- BufferingPrediction(expression_input, fitness_input)
+prediction <- whiten(prediction, method = "Cholesky")
+prediction <- correlate(prediction)
+prediction <- BaCoN(prediction, verbose = FALSE)
+
+round(correlations(prediction)[1:3, 1:3], 3)
+round(bacon_scores(prediction)[1:3, 1:3], 3)
+```
+
+Whitening is applied separately to the expression and fitness matrices across
+cell lines. `correlate()` computes expression-versus-fitness correlations, and
+`BaCoN()` stores the resulting scores in the returned object. Access the
+processed inputs with `expression_matrix()` and `fitness()`. Applying whitening
+or ComBat again clears previously computed correlations and scores, so run
+`correlate()` and `BaCoN()` again after processing.

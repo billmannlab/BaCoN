@@ -2,7 +2,26 @@
 
 export(BaCoN)
 export(BaCoN_sanity_check)
+export(BufferingPrediction)
+export(bacon_scores)
+export(combat)
+export(combat_correction)
+export(correlate)
+export(correlations)
+export(expression_matrix)
+export(fitness)
 export(sort_gene_pairs)
+export(whiten)
+exportClasses(BufferingPrediction)
+exportMethods(BaCoN)
+exportMethods(bacon_scores)
+exportMethods(combat)
+exportMethods(correlate)
+exportMethods(correlations)
+exportMethods(expression_matrix)
+exportMethods(fitness)
+exportMethods(whiten)
+import(data.table)
 importFrom(purrr,
   imap,
   map,
@@ -13,6 +32,7 @@ importFrom(purrr,
 )
 importFrom(stats,cor)
 importFrom(stringr,
+  str_c,
   str_glue,
   str_split_i
 )
