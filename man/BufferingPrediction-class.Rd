@@ -10,21 +10,27 @@ BufferingPrediction(
   expression,
   fitness,
   cell_line_metadata = NULL,
-  gene_metadata = NULL
+  gene_metadata = NULL,
+  expression_threshold = NULL
 )
 }
 \arguments{
 \item{expression, fitness}{Numeric matrices with unique cell-line and gene names.}
 
 \item{cell_line_metadata, gene_metadata}{Optional metadata for later correction.}
+
+\item{expression_threshold}{Optional minimum mean expression. Genes must have
+a mean strictly greater than this value across shared cell lines. \code{NULL}
+keeps all expression genes.}
 }
 \value{
 A \code{BufferingPrediction} object.
 }
 \description{
 Store expression and fitness matrices aligned to their shared cell lines.
-Cell lines are rows and genes are columns. Metadata is retained as supplied
-for use by future processing methods.
+Cell lines are rows and genes are columns. Fitness genes are restricted to
+those present in expression, in expression-gene order. Metadata is retained
+as supplied for use by future processing methods.
 }
 \section{Slots}{
 

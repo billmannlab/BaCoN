@@ -1,11 +1,15 @@
 #' Buffering prediction inputs
 #'
 #' Store expression and fitness matrices aligned to their shared cell lines.
-#' Cell lines are rows and genes are columns. Metadata is retained as supplied
-#' for use by future processing methods.
+#' Cell lines are rows and genes are columns. Fitness genes are restricted to
+#' those present in expression, in expression-gene order. Metadata is retained
+#' as supplied for use by future processing methods.
 #'
 #' @param expression,fitness Numeric matrices with unique cell-line and gene names.
 #' @param cell_line_metadata,gene_metadata Optional metadata for later correction.
+#' @param expression_threshold Optional minimum mean expression. Genes must have
+#'   a mean strictly greater than this value across shared cell lines. `NULL`
+#'   keeps all expression genes.
 #' @return A `BufferingPrediction` object.
 #' @slot expression Expression matrix aligned to shared cell lines.
 #' @slot fitness Fitness matrix aligned to shared cell lines.
