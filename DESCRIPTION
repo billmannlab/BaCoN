@@ -15,10 +15,13 @@ Imports:
     dplyr,
     methods,
     purrr,
+    Rcpp,
     stats,
     stringr,
     sva,
     whitening
+LinkingTo:
+    Rcpp
 Depends: 
     R (>= 4.1.0)
 LazyData: true

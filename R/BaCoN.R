@@ -3,13 +3,15 @@
 #' Applies the Balanced Correlation Network transformation to a correlation
 #' matrix by comparing each value with values in its row and column. For a
 #' `BufferingPrediction` object, uses its stored correlations, which must first
-#' be computed with [correlate()].
+#' be computed with [correlate()]. `BaCoN_slow()` provides the original R
+#' implementation for matrix inputs.
 #'
 #' @param input_matrix A numeric correlation matrix with row and column names,
-#'   or a `BufferingPrediction` object with computed correlations.
+#'   or, for `BaCoN()`, a `BufferingPrediction` object with computed correlations.
 #' @param cf Correction factor used when comparing correlation values.
 #'   Defaults to 0.05.
-#' @param verbose Whether to show progress.
+#' @param verbose Whether to show progress for `BaCoN_slow()`. Accepted for
+#'   compatibility by `BaCoN()`, which does not display progress.
 #'
 #' @returns For a matrix, a BaCoN score matrix with the same dimensions and
 #'   names. Its `BaCoN_attributes` attribute contains the sum of the number of
@@ -39,6 +41,15 @@ methods::setMethod("BaCoN", "matrix", function(
   cf = 0.05,
   verbose = TRUE
 ) {
+  output <- .Call(`_BaCoN_fast_bacon_cpp`, input_matrix, cf)
+  dimnames(output) <- dimnames(input_matrix)
+  attr(output, "BaCoN_attributes") <- list(y = nrow(input_matrix) + ncol(input_matrix))
+  output
+})
+
+#' @rdname BaCoN
+#' @export
+BaCoN_slow <- function(input_matrix, cf = 0.05, verbose = TRUE) {
   .y <- nrow(input_matrix) + ncol(input_matrix)
 
   output <- list(
@@ -71,5 +82,5 @@ methods::setMethod("BaCoN", "matrix", function(
   attr(output, "BaCoN_attributes") <- list(y = .y)
 
   return(output)
-})
+}
 

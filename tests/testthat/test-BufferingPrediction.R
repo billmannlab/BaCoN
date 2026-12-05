@@ -38,6 +38,19 @@ test_that("constructor filters genes using overlapping cell lines", {
   expect_identical(fitness(object), fitness[c("a", "b"), "g1", drop = FALSE])
 })
 
+test_that("constructor can retain independent fitness genes", {
+  expression <- matrix(c(2, 0, 100, 0, 1, 0), 3,
+                       dimnames = list(c("a", "b", "extra"), c("g1", "g2")))
+  fitness <- matrix(1:6, 2, dimnames = list(c("b", "a"), c("g2", "g1", "g3")))
+  object <- BufferingPrediction(expression, fitness, expression_threshold = 0.75,
+                                match_fitness_genes = FALSE)
+
+  expect_identical(expression_matrix(object), expression[c("a", "b"), "g1", drop = FALSE])
+  expect_identical(fitness(object), fitness[c("a", "b"), , drop = FALSE])
+  expect_identical(dimnames(correlations(correlate(object))),
+                   list("g1", c("g2", "g1", "g3")))
+})
+
 test_that("constructor rejects invalid matrices and identifiers", {
   inputs <- make_prediction_inputs()
   expect_error(BufferingPrediction(as.data.frame(inputs$expression), inputs$fitness), "numeric matrices")
@@ -77,7 +90,7 @@ test_that("whitening matches the transposed workflow and clears results", {
   scored <- BaCoN(correlate(original), verbose = FALSE)
 
   for (method in c("Cholesky", "PCA")) {
-    result <- whiten(scored, method = method)
+    result <- whiten_input(scored, method = method)
     for (accessor in list(expression_matrix, fitness)) {
       input <- accessor(original)
       expected <- t(whitening::whiten(t(input), method = method))
@@ -94,7 +107,22 @@ test_that("whitening matches the transposed workflow and clears results", {
   }
   expect_identical(expression_matrix(original), inputs$expression)
   expect_identical(fitness(original), inputs$fitness[rownames(inputs$expression), paste0("exp", 1:9), drop = FALSE])
-  expect_error(whiten(original, method = "invalid"), "arg")
+  expect_error(whiten_input(original, method = "invalid"), "arg")
+})
+
+test_that("the pipeline works with whitening attached", {
+  if (!"package:whitening" %in% search()) {
+    library(whitening)
+    on.exit(detach("package:whitening", unload = FALSE))
+  }
+  object <- make_prediction(make_prediction_inputs())
+  result <- object |>
+    whiten_input(method = "Cholesky") |>
+    correlate() |>
+    BaCoN(verbose = FALSE)
+
+  expect_s4_class(result, "BufferingPrediction")
+  expect_equal(bacon_scores(result), BaCoN(correlations(result), verbose = FALSE))
 })
 
 test_that("ComBat matches matrix correction and clears results", {

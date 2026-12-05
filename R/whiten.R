@@ -6,17 +6,18 @@
 #' transformed coordinates rather than the original cell-line measurements.
 #'
 #' @param object A `BufferingPrediction` object.
-#' @param method Whitening method, either `"Cholesky"` or `"PCA"`.
+#' @param method Whitening method: `"ZCA"`, `"ZCA-cor"`, `"PCA"`,
+#'   `"PCA-cor"`, or `"Cholesky"`.
 #' @return An updated `BufferingPrediction` object.
 #' @export
-methods::setGeneric("whiten", function(object, method = "Cholesky") {
-  methods::standardGeneric("whiten")
+methods::setGeneric("whiten_input", function(object, method = "Cholesky") {
+  methods::standardGeneric("whiten_input")
 })
 
-#' @rdname whiten
+#' @rdname whiten_input
 #' @export
 methods::setMethod(
-  "whiten",
+  "whiten_input",
   "BufferingPrediction",
   function(object, method = "Cholesky") {
     method <- match.arg(

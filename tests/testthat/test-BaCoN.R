@@ -24,3 +24,18 @@ test_that("BaCoN scores rectangular matrices with missing values", {
     }
   }
 })
+
+test_that("fast and slow BaCoN agree on ties and missing values", {
+  correlations <- matrix(c(0, 0.2, -0.5, NA, 0.2, -0.5,
+                           0.8, -0.1, NA, 0, 0.2, -0.5), nrow = 3,
+                         dimnames = list(letters[1:3], letters[4:7]))
+
+  for (cf in c(0, 0.05, 0.2)) {
+    fast <- BaCoN(correlations, cf = cf, verbose = FALSE)
+    slow <- BaCoN_slow(correlations, cf = cf, verbose = FALSE)
+
+    expect_equal(fast, slow)
+    expect_identical(dimnames(fast), dimnames(correlations))
+    expect_identical(attr(fast, "BaCoN_attributes"), list(y = 7L))
+  }
+})

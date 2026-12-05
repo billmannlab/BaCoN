@@ -3,6 +3,8 @@
 
 ## usethis namespace: start
 #' @importFrom purrr imap
+#' @importFrom Rcpp evalCpp
+#' @useDynLib BaCoN, .registration = TRUE
 #' @importFrom purrr map
 #' @importFrom purrr map_dbl
 #' @importFrom purrr map_int

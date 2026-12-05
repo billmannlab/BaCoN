@@ -11,7 +11,8 @@ BufferingPrediction(
   fitness,
   cell_line_metadata = NULL,
   gene_metadata = NULL,
-  expression_threshold = NULL
+  expression_threshold = NULL,
+  match_fitness_genes = TRUE
 )
 }
 \arguments{
@@ -22,15 +23,19 @@ BufferingPrediction(
 \item{expression_threshold}{Optional minimum mean expression. Genes must have
 a mean strictly greater than this value across shared cell lines. \code{NULL}
 keeps all expression genes.}
+
+\item{match_fitness_genes}{If \code{TRUE}, retain only fitness genes present in
+expression after threshold filtering, in expression-gene order. If \code{FALSE},
+retain all fitness genes in their original order.}
 }
 \value{
 A \code{BufferingPrediction} object.
 }
 \description{
 Store expression and fitness matrices aligned to their shared cell lines.
-Cell lines are rows and genes are columns. Fitness genes are restricted to
-those present in expression, in expression-gene order. Metadata is retained
-as supplied for use by future processing methods.
+Cell lines are rows and genes are columns. By default, fitness genes are
+restricted to those present in expression, in expression-gene order. Metadata
+is retained as supplied for use by future processing methods.
 }
 \section{Slots}{
 

@@ -1,15 +1,18 @@
 #' Buffering prediction inputs
 #'
 #' Store expression and fitness matrices aligned to their shared cell lines.
-#' Cell lines are rows and genes are columns. Fitness genes are restricted to
-#' those present in expression, in expression-gene order. Metadata is retained
-#' as supplied for use by future processing methods.
+#' Cell lines are rows and genes are columns. By default, fitness genes are
+#' restricted to those present in expression, in expression-gene order. Metadata
+#' is retained as supplied for use by future processing methods.
 #'
 #' @param expression,fitness Numeric matrices with unique cell-line and gene names.
 #' @param cell_line_metadata,gene_metadata Optional metadata for later correction.
 #' @param expression_threshold Optional minimum mean expression. Genes must have
 #'   a mean strictly greater than this value across shared cell lines. `NULL`
 #'   keeps all expression genes.
+#' @param match_fitness_genes If `TRUE`, retain only fitness genes present in
+#'   expression after threshold filtering, in expression-gene order. If `FALSE`,
+#'   retain all fitness genes in their original order.
 #' @return A `BufferingPrediction` object.
 #' @slot expression Expression matrix aligned to shared cell lines.
 #' @slot fitness Fitness matrix aligned to shared cell lines.
@@ -61,7 +64,8 @@ methods::setValidity("BufferingPrediction", function(object) {
 #' @rdname BufferingPrediction-class
 #' @export
 BufferingPrediction <- function(expression, fitness, cell_line_metadata = NULL,
-                                gene_metadata = NULL, expression_threshold = NULL) {
+                                gene_metadata = NULL, expression_threshold = NULL,
+                                match_fitness_genes = TRUE) {
   for (.matrix in list(expression = expression, fitness = fitness)) {
     if (!is.matrix(.matrix) || !is.numeric(.matrix)) {
       stop("Expression and fitness must be numeric matrices.")
@@ -86,7 +90,9 @@ BufferingPrediction <- function(expression, fitness, cell_line_metadata = NULL,
     .genes <- names(which(colMeans(expression) > expression_threshold))
     expression <- expression[, .genes, drop = FALSE]
   }
-  fitness <- fitness[, intersect(colnames(expression), colnames(fitness)), drop = FALSE]
+  if (match_fitness_genes) {
+    fitness <- fitness[, intersect(colnames(expression), colnames(fitness)), drop = FALSE]
+  }
 
   methods::new(
     "BufferingPrediction",

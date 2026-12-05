@@ -92,20 +92,22 @@ BaCoN_sanity_check(correlations, scores, n = 4)
 ## Object-oriented workflow with Cholesky whitening
 
 `BufferingPrediction()` keeps the input matrices and their results together.
-It aligns shared cell lines in expression-matrix order and retains the genes in
-each matrix. This example uses more genes than cell lines so that the covariance
+It aligns shared cell lines in expression-matrix order and retains fitness genes
+also present in expression. This example uses more genes than cell lines so that the covariance
 matrix used for whitening can be full rank.
+Set `match_fitness_genes = FALSE` to retain all fitness genes in their original
+order when the expression and fitness gene sets should be independent.
 
 ```{r}
 set.seed(43)
 cells <- paste0("cell", 1:6)
 expression_input <- matrix(rnorm(6 * 12), nrow = 6,
-                           dimnames = list(cells, paste0("expression", 1:12)))
+                           dimnames = list(cells, paste0("gene", 1:12)))
 fitness_input <- matrix(rnorm(6 * 10), nrow = 6,
-                        dimnames = list(rev(cells), paste0("fitness", 1:10)))
+                        dimnames = list(rev(cells), paste0("gene", c(1:9, 13))))
 
 prediction <- BufferingPrediction(expression_input, fitness_input)
-prediction <- whiten(prediction, method = "Cholesky")
+prediction <- whiten_input(prediction, method = "Cholesky")
 prediction <- correlate(prediction)
 prediction <- BaCoN(prediction, verbose = FALSE)
 
