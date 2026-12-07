@@ -18,7 +18,10 @@ BufferingPrediction(
 \arguments{
 \item{expression, fitness}{Numeric matrices with unique cell-line and gene names.}
 
-\item{cell_line_metadata, gene_metadata}{Optional metadata for later correction.}
+\item{cell_line_metadata, gene_metadata}{Optional metadata for later correction.
+A \code{cell_line} column aligns cell-line metadata to \code{colData()}; a \code{symbol}
+column aligns gene metadata to \code{rowData()}. The first match is used for
+duplicate identifiers, and unmatched identifiers have missing metadata.}
 
 \item{expression_threshold}{Optional minimum mean expression. Genes must have
 a mean strictly greater than this value across shared cell lines. \code{NULL}
@@ -32,17 +35,19 @@ retain all fitness genes in their original order.}
 A \code{BufferingPrediction} object.
 }
 \description{
-Store expression and fitness matrices aligned to their shared cell lines.
-Cell lines are rows and genes are columns. By default, fitness genes are
+Store expression and fitness as SummarizedExperiment objects aligned to their
+shared cell lines. Input matrices have cell lines as rows and genes as columns;
+stored assays have genes as rows and cell lines as columns. By default, fitness genes are
 restricted to those present in expression, in expression-gene order. Metadata
-is retained as supplied for use by future processing methods.
+is retained as supplied and, when identifier columns are available, aligned
+to each experiment's rows and columns.
 }
 \section{Slots}{
 
 \describe{
-\item{\code{expression}}{Expression matrix aligned to shared cell lines.}
+\item{\code{expression}}{Expression SummarizedExperiment aligned to shared cell lines.}
 
-\item{\code{fitness}}{Fitness matrix aligned to shared cell lines.}
+\item{\code{fitness}}{Fitness SummarizedExperiment aligned to shared cell lines.}
 
 \item{\code{cell_line_metadata}}{Optional cell-line metadata.}
 
@@ -52,3 +57,4 @@ is retained as supplied for use by future processing methods.
 
 \item{\code{bacon_scores}}{BaCoN score matrix, or \code{NULL} if not computed.}
 }}
+

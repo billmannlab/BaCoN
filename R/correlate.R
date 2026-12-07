@@ -17,7 +17,7 @@ methods::setGeneric("correlate", function(object, use = "pairwise.complete.obs",
 #' @export
 methods::setMethod("correlate", "BufferingPrediction",
                    function(object, use = "pairwise.complete.obs", method = "pearson") {
-  object@correlations <- stats::cor(object@expression, object@fitness,
+  object@correlations <- stats::cor(expression_matrix(object), fitness(object),
                                     use = use, method = method)
   object@bacon_scores <- NULL
   object

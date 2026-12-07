@@ -7,7 +7,7 @@ methods::setGeneric("expression_matrix", function(object) methods::standardGener
 
 #' @rdname expression_matrix
 #' @export
-methods::setMethod("expression_matrix", "BufferingPrediction", function(object) object@expression)
+methods::setMethod("expression_matrix", "BufferingPrediction", function(object) t(SummarizedExperiment::assay(object@expression)))
 
 #' @rdname expression_matrix
 #' @export
@@ -15,7 +15,7 @@ methods::setGeneric("fitness", function(object) methods::standardGeneric("fitnes
 
 #' @rdname expression_matrix
 #' @export
-methods::setMethod("fitness", "BufferingPrediction", function(object) object@fitness)
+methods::setMethod("fitness", "BufferingPrediction", function(object) t(SummarizedExperiment::assay(object@fitness)))
 
 #' @rdname expression_matrix
 #' @export

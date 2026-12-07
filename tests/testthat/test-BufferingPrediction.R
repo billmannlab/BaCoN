@@ -14,6 +14,26 @@ make_prediction <- function(inputs) {
                       inputs$gene_metadata)
 }
 
+test_that("stored experiments align assays and metadata", {
+  inputs <- make_prediction_inputs()
+  inputs$fitness <- inputs$fitness[-1, , drop = FALSE]
+  inputs$cell_metadata <- inputs$cell_metadata[6:1]
+  inputs$gene_metadata <- unique(inputs$gene_metadata)[.N:1]
+  object <- make_prediction(inputs)
+  shared <- intersect(rownames(inputs$expression), rownames(inputs$fitness))
+
+  for (input in list(object@expression, object@fitness)) {
+    expect_s4_class(input, "SummarizedExperiment")
+    expect_identical(colnames(input), shared)
+    expect_identical(as.character(SummarizedExperiment::colData(input)$cell_line), shared)
+    expect_identical(as.character(SummarizedExperiment::rowData(input)$symbol), rownames(input))
+  }
+  expect_identical(SummarizedExperiment::assay(object@expression),
+                   t(inputs$expression[shared, , drop = FALSE]))
+  expect_identical(SummarizedExperiment::assay(object@fitness),
+                   t(inputs$fitness[shared, paste0("exp", 1:9), drop = FALSE]))
+})
+
 test_that("constructor aligns shared cell lines and preserves genes and metadata", {
   inputs <- make_prediction_inputs()
   inputs$fitness <- inputs$fitness[-1, , drop = FALSE]

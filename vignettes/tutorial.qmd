@@ -121,3 +121,26 @@ cell lines. `correlate()` computes expression-versus-fitness correlations, and
 processed inputs with `expression_matrix()` and `fitness()`. Applying whitening
 or ComBat again clears previously computed correlations and scores, so run
 `correlate()` and `BaCoN()` again after processing.
+
+## Rank predictions from the object
+
+`top_predictions()` ranks positive BaCoN scores without requiring annotation
+data. Use `annotate_predictions()` to add paralog, proximity, and coexpression
+flags. The pair lists below are illustrative and do not represent real
+annotations. The cumulative FDR estimate uses these annotations and
+coexpression, so it is also illustrative. Set `include_FDR = FALSE` to omit it.
+
+```{r}
+paralog_pairs <- sort_gene_pairs("gene1", "gene2")
+proximity_pairs <- sort_gene_pairs("gene3", "gene4")
+
+ranked <- top_predictions(prediction, pairs = 10)
+annotate_predictions(prediction, ranked, true_positive_pairs = list(paralog = paralog_pairs),
+                     proximity_pairs = proximity_pairs)
+```
+
+## Session information
+
+```{r}
+sessionInfo()
+```

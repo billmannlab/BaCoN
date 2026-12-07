@@ -8,26 +8,75 @@ make_top_prediction <- function() {
   object
 }
 
-test_that("top predictions rank and annotate pairs with cumulative FDR", {
+test_that("top predictions rank pairs without annotations", {
   object <- make_top_prediction()
-  result <- top_predictions(object, paralog_pairs = "A;C", proximity_pairs = "B;C",
-                            coex_z_score = 0)
+  result <- top_predictions(object)
   expect_identical(result$expression_gene, c("A", "B"))
   expect_identical(result$rank, 1:2)
+  expect_identical(names(result), c("expression_gene", "fitness_gene", "score", "correlation", "rank"))
+  expect_equal(nrow(top_predictions(object, pairs = 1)), 1)
+})
+
+test_that("predictions can be annotated with cumulative FDR", {
+  object <- make_top_prediction()
+  predictions <- top_predictions(object)
+  result <- annotate_predictions(object, predictions, true_positive_pairs = list(paralog = "A;C"),
+                                 proximity_pairs = "B;C", coex_z_score = 0)
   expect_identical(result$sorted_pair, c("A;C", "B;C"))
   expect_identical(result$paralog, c(TRUE, FALSE))
   expect_identical(result$proximity, c(FALSE, TRUE))
   expect_identical(result$coexpressed, c(FALSE, TRUE))
   expect_equal(result$FDR, c(0, 0.5))
-  expect_equal(nrow(top_predictions(object, pairs = 1, paralog_pairs = "A;C",
-                                   proximity_pairs = "B;C")), 1)
-  expect_false("FDR" %in% names(top_predictions(object, paralog_pairs = "A;C",
-                                                proximity_pairs = "B;C", include_FDR = FALSE)))
+  expect_false("FDR" %in% names(annotate_predictions(object, predictions,
+                                                      true_positive_pairs = list(paralog = "A;C"), proximity_pairs = "B;C",
+                                                      include_FDR = FALSE)))
+  expect_error(annotate_predictions(object, predictions, NULL, character()), "Provide reference")
+})
+
+test_that("reference sets protect overlapping false positives and self-pairs", {
+  object <- make_top_prediction()
+  predictions <- data.frame(expression_gene = c("A", "B", "C"),
+                            fitness_gene = c("C", "C", "C"))
+  result <- annotate_predictions(object, predictions,
+                                 true_positive_pairs = list(ensembl = "A;C", ito = "B;C"),
+                                 proximity_pairs = c("A;C", "C;C"), coex_z_score = 0)
+  expect_identical(result$ensembl, c(TRUE, FALSE, FALSE))
+  expect_identical(result$ito, c(FALSE, TRUE, FALSE))
+  expect_identical(result$true_positive, c(TRUE, TRUE, TRUE))
+  expect_identical(result$protected, c(TRUE, TRUE, TRUE))
+  expect_equal(result$FDR, c(0, 0, 0))
+
+  alternative <- annotate_predictions(object, predictions,
+                                      true_positive_pairs = list(ensembl = "A;C"),
+                                      proximity_pairs = c("A;C", "B;C", "C;C"),
+                                      count_self_pairs_as_true_positive = FALSE,
+                                      coex_z_score = 0)
+  expect_identical(alternative$true_positive, c(TRUE, FALSE, FALSE))
+  expect_identical(alternative$protected, c(TRUE, FALSE, TRUE))
+  expect_equal(alternative$FDR, c(0, 0.5, 0.5))
+
+  unprotected <- annotate_predictions(object, predictions,
+                                      true_positive_pairs = list(ensembl = "A;C"),
+                                      protected_pairs = list(), proximity_pairs = "C;C",
+                                      protect_self_pairs = FALSE, coex_z_score = 0)
+  expect_identical(unprotected$protected, c(FALSE, FALSE, FALSE))
 })
 
 test_that("top predictions require BaCoN scores", {
   object <- make_top_prediction()
   object@bacon_scores <- NULL
-  expect_error(top_predictions(object, paralog_pairs = character(), proximity_pairs = character()),
-               "BaCoN scores have not been computed")
+  expect_error(top_predictions(object), "BaCoN scores have not been computed")
+})
+
+test_that("true-positive set names do not overwrite prediction columns", {
+  object <- make_top_prediction()
+  predictions <- top_predictions(object)
+  expect_error(annotate_predictions(object, predictions, list("A;C"), character()), "unique, non-empty names")
+  expect_error(annotate_predictions(object, predictions, list(a = "A;C", a = "B;C"), character()),
+               "unique, non-empty names")
+  expect_error(annotate_predictions(object, predictions, list(proximity = "A;C"), character()),
+               "must not conflict")
+  expect_error(annotate_predictions(object, predictions, list(score = "A;C"), character()),
+               "must not conflict")
+  expect_s3_class(annotate_predictions(object, predictions, list(), character()), "data.frame")
 })

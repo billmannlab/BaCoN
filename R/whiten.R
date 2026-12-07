@@ -26,10 +26,12 @@ methods::setMethod(
     )
 
     for (.slot in c("expression", "fitness")) {
-      .matrix <- methods::slot(object, .slot)
-      .whitened <- t(whitening::whiten(t(.matrix), method = method))
+      .input <- methods::slot(object, .slot)
+      .matrix <- SummarizedExperiment::assay(.input)
+      .whitened <- whitening::whiten(.matrix, method = method)
       dimnames(.whitened) <- dimnames(.matrix)
-      methods::slot(object, .slot) <- .whitened
+      SummarizedExperiment::assay(.input) <- .whitened
+      methods::slot(object, .slot) <- .input
     }
 
     object@correlations <- NULL

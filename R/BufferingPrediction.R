@@ -1,12 +1,17 @@
 #' Buffering prediction inputs
 #'
-#' Store expression and fitness matrices aligned to their shared cell lines.
-#' Cell lines are rows and genes are columns. By default, fitness genes are
+#' Store expression and fitness as SummarizedExperiment objects aligned to their
+#' shared cell lines. Input matrices have cell lines as rows and genes as columns;
+#' stored assays have genes as rows and cell lines as columns. By default, fitness genes are
 #' restricted to those present in expression, in expression-gene order. Metadata
-#' is retained as supplied for use by future processing methods.
+#' is retained as supplied and, when identifier columns are available, aligned
+#' to each experiment's rows and columns.
 #'
 #' @param expression,fitness Numeric matrices with unique cell-line and gene names.
 #' @param cell_line_metadata,gene_metadata Optional metadata for later correction.
+#'   A `cell_line` column aligns cell-line metadata to `colData()`; a `symbol`
+#'   column aligns gene metadata to `rowData()`. The first match is used for
+#'   duplicate identifiers, and unmatched identifiers have missing metadata.
 #' @param expression_threshold Optional minimum mean expression. Genes must have
 #'   a mean strictly greater than this value across shared cell lines. `NULL`
 #'   keeps all expression genes.
@@ -14,8 +19,8 @@
 #'   expression after threshold filtering, in expression-gene order. If `FALSE`,
 #'   retain all fitness genes in their original order.
 #' @return A `BufferingPrediction` object.
-#' @slot expression Expression matrix aligned to shared cell lines.
-#' @slot fitness Fitness matrix aligned to shared cell lines.
+#' @slot expression Expression SummarizedExperiment aligned to shared cell lines.
+#' @slot fitness Fitness SummarizedExperiment aligned to shared cell lines.
 #' @slot cell_line_metadata Optional cell-line metadata.
 #' @slot gene_metadata Optional gene metadata.
 #' @slot correlations Correlation matrix, or `NULL` if not computed.
@@ -23,14 +28,15 @@
 #' @exportClass BufferingPrediction
 methods::setClass(
   "BufferingPrediction",
-  slots = c(expression = "matrix", fitness = "matrix",
+  slots = c(expression = "SummarizedExperiment", fitness = "SummarizedExperiment",
             cell_line_metadata = "ANY", gene_metadata = "ANY",
             correlations = "ANY", bacon_scores = "ANY"),
   prototype = list(correlations = NULL, bacon_scores = NULL)
 )
 
 methods::setValidity("BufferingPrediction", function(object) {
-  for (.matrix in list(object@expression, object@fitness)) {
+  for (.input in list(object@expression, object@fitness)) {
+    .matrix <- SummarizedExperiment::assay(.input)
     if (!is.numeric(.matrix)) return("Expression and fitness must be numeric matrices.")
     for (.names in dimnames(.matrix)) {
       if (is.null(.names) || anyNA(.names) || any(!nzchar(.names)) ||
@@ -43,13 +49,13 @@ methods::setValidity("BufferingPrediction", function(object) {
     }
   }
 
-  if (nrow(object@expression) == 0L ||
-      !identical(rownames(object@expression), rownames(object@fitness))) {
+  if (ncol(object@expression) == 0L ||
+      !identical(colnames(object@expression), colnames(object@fitness))) {
     return("Expression and fitness must have the same non-empty cell lines in the same order.")
   }
 
-  .expected <- list(rownames = colnames(object@expression),
-                    colnames = colnames(object@fitness))
+  .expected <- list(rownames = rownames(object@expression),
+                    colnames = rownames(object@fitness))
   for (.result in list(object@correlations, object@bacon_scores)) {
     if (!is.null(.result) &&
         (!is.matrix(.result) || !is.numeric(.result) ||
@@ -94,10 +100,31 @@ BufferingPrediction <- function(expression, fitness, cell_line_metadata = NULL,
     fitness <- fitness[, intersect(colnames(expression), colnames(fitness)), drop = FALSE]
   }
 
+  .as_experiment <- function(.matrix) {
+    .experiment <- SummarizedExperiment::SummarizedExperiment(assays = list(counts = t(.matrix)))
+    if (!is.null(cell_line_metadata)) {
+      .metadata <- as.data.frame(cell_line_metadata)
+      if ("cell_line" %in% names(.metadata)) {
+        .metadata <- .metadata[match(colnames(.experiment), .metadata$cell_line), , drop = FALSE]
+        rownames(.metadata) <- colnames(.experiment)
+        SummarizedExperiment::colData(.experiment) <- methods::as(.metadata, "DataFrame")
+      }
+    }
+    if (!is.null(gene_metadata)) {
+      .metadata <- as.data.frame(gene_metadata)
+      if ("symbol" %in% names(.metadata)) {
+        .metadata <- .metadata[match(rownames(.experiment), .metadata$symbol), , drop = FALSE]
+        rownames(.metadata) <- rownames(.experiment)
+        SummarizedExperiment::rowData(.experiment) <- methods::as(.metadata, "DataFrame")
+      }
+    }
+    .experiment
+  }
+
   methods::new(
     "BufferingPrediction",
-    expression = expression,
-    fitness = fitness,
+    expression = .as_experiment(expression),
+    fitness = .as_experiment(fitness),
     cell_line_metadata = cell_line_metadata,
     gene_metadata = gene_metadata
   )
@@ -105,9 +132,9 @@ BufferingPrediction <- function(expression, fitness, cell_line_metadata = NULL,
 
 methods::setMethod("show", "BufferingPrediction", function(object) {
   cat("BufferingPrediction\n")
-  cat("  Cell lines:", nrow(object@expression), "\n")
-  cat("  Expression genes:", ncol(object@expression), "\n")
-  cat("  Fitness genes:", ncol(object@fitness), "\n")
+  cat("  Cell lines:", ncol(object@expression), "\n")
+  cat("  Expression genes:", nrow(object@expression), "\n")
+  cat("  Fitness genes:", nrow(object@fitness), "\n")
   cat("  Cell-line metadata:", if (is.null(object@cell_line_metadata)) "no" else "yes", "\n")
   cat("  Gene metadata:", if (is.null(object@gene_metadata)) "no" else "yes", "\n")
 })

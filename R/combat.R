@@ -23,13 +23,16 @@ methods::setMethod("combat", "BufferingPrediction",
   axis <- match.arg(axis)
 
   for (.slot in c("expression", "fitness")) {
-    methods::slot(object, .slot) <- combat_correction(
-      methods::slot(object, .slot), method, axis,
+    .input <- methods::slot(object, .slot)
+    .corrected <- combat_correction(
+      t(SummarizedExperiment::assay(.input)), method, axis,
       cell_line_covariates = object@cell_line_metadata,
       cell_line_column = cell_line_column,
       gene_covariates = object@gene_metadata,
       gene_column = gene_column
     )
+    SummarizedExperiment::assay(.input) <- t(.corrected)
+    methods::slot(object, .slot) <- .input
   }
 
   object@correlations <- NULL
