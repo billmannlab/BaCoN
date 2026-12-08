@@ -26,26 +26,36 @@
 
 ## ---- BaCoN function ----
 
-methods::setGeneric("BaCoN", function(
-  input_matrix,
-  cf = 0.05,
-  verbose = TRUE
-) {
-  methods::standardGeneric("BaCoN")
-}, signature = "input_matrix")
+methods::setGeneric(
+  "BaCoN",
+  function(
+    input_matrix,
+    cf = 0.05,
+    verbose = TRUE
+  ) {
+    methods::standardGeneric("BaCoN")
+  },
+  signature = "input_matrix"
+)
 
 #' @rdname BaCoN
 #' @export
-methods::setMethod("BaCoN", "matrix", function(
-  input_matrix,
-  cf = 0.05,
-  verbose = TRUE
-) {
-  output <- .Call(`_BaCoN_fast_bacon_cpp`, input_matrix, cf)
-  dimnames(output) <- dimnames(input_matrix)
-  attr(output, "BaCoN_attributes") <- list(y = nrow(input_matrix) + ncol(input_matrix))
-  output
-})
+methods::setMethod(
+  "BaCoN",
+  "matrix",
+  function(
+    input_matrix,
+    cf = 0.05,
+    verbose = TRUE
+  ) {
+    output <- .Call(`_BaCoN_fast_bacon_cpp`, input_matrix, cf)
+    dimnames(output) <- dimnames(input_matrix)
+    attr(output, "BaCoN_attributes") <- list(
+      y = nrow(input_matrix) + ncol(input_matrix)
+    )
+    output
+  }
+)
 
 #' @rdname BaCoN
 #' @export
@@ -62,12 +72,12 @@ BaCoN_slow <- function(input_matrix, cf = 0.05, verbose = TRUE) {
 
   output$rowwise <- rownames(input_matrix) |>
     purrr::map(~ input_matrix[.x, ]) |>
-    purrr::map(baconize, .cf = cf, .progress = ifelse(verbose, "1/2...", F))
+    purrr::map(baconize, .cf = cf, .progress = ifelse(verbose, "1/2...", FALSE))
   output$rowwise <- do.call(rbind, output$rowwise)
 
   output$colwise <- colnames(input_matrix) |>
     purrr::map(~ input_matrix[, .x]) |>
-    purrr::map(baconize, .cf = cf, .progress = ifelse(verbose, "2/2...", F))
+    purrr::map(baconize, .cf = cf, .progress = ifelse(verbose, "2/2...", FALSE))
 
   output$colwise <- do.call(cbind, output$colwise)
 
@@ -83,4 +93,3 @@ BaCoN_slow <- function(input_matrix, cf = 0.05, verbose = TRUE) {
 
   return(output)
 }
-

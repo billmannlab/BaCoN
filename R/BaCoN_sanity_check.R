@@ -21,36 +21,55 @@
 #' BaCoN_sanity_check(correlations, scores, n = 2)
 #' @export
 
-BaCoN_sanity_check <- function(cormat, bacon_mat, cf = 0.05,
-                               n = min(1000, nrow(cormat), ncol(cormat))) {
-
+BaCoN_sanity_check <- function(
+  cormat,
+  bacon_mat,
+  cf = 0.05,
+  n = min(1000, nrow(cormat), ncol(cormat))
+) {
   y <- sum(dim(cormat)[1:2])
 
-  .x <- data.frame(expression_gene = sample(rownames(cormat), n),
-                   effect_gene = sample(colnames(cormat), n))
+  .x <- data.frame(
+    expression_gene = sample(rownames(cormat), n),
+    effect_gene = sample(colnames(cormat), n)
+  )
 
-  .x$cor <- purrr::map2_dbl(.x$expression_gene, .x$effect_gene, \(.g1, .g2) {cormat[.g1,.g2]})
-  .x$bacon <- purrr::map2_dbl(.x$expression_gene, .x$effect_gene, \(.g1, .g2) {bacon_mat[.g1,.g2]})
-
+  .x$cor <- purrr::map2_dbl(.x$expression_gene, .x$effect_gene, \(.g1, .g2) {
+    cormat[.g1, .g2]
+  })
+  .x$bacon <- purrr::map2_dbl(.x$expression_gene, .x$effect_gene, \(.g1, .g2) {
+    bacon_mat[.g1, .g2]
+  })
 
   .i <- which(.x$cor >= 0)
 
-  .x[.i,"bacon_check"] <- purrr::map2_dbl(.x$expression_gene[.i], .x$effect_gene[.i],
-                                              \(.g1, .g2) {1 - (sum(cormat[.g1,] > cormat[.g1,.g2] - cf, na.rm = T) + sum(cormat[,.g2] > cormat[.g1,.g2] - cf, na.rm = T)) / y})
-
+  .x[.i, "bacon_check"] <- purrr::map2_dbl(
+    .x$expression_gene[.i],
+    .x$effect_gene[.i],
+    \(.g1, .g2) {
+      1 -
+        (sum(cormat[.g1, ] > cormat[.g1, .g2] - cf, na.rm = TRUE) +
+          sum(cormat[, .g2] > cormat[.g1, .g2] - cf, na.rm = TRUE)) /
+          y
+    }
+  )
 
   .i <- which(.x$cor < 0)
 
-  .x[.i,"bacon_check"] <- purrr::map2_dbl(.x$expression_gene[.i], .x$effect_gene[.i],
-                                             \(.g1, .g2) {-1 + (sum(cormat[.g1,] < cormat[.g1,.g2] + cf, na.rm = T) + sum(cormat[,.g2] < cormat[.g1,.g2] + cf, na.rm = T)) / y})
-
-
-#  .d[cor >= 0, bacon_check := purrr::map2_dbl(expression_gene, effect_gene,
-#                                              \(.g1, .g2) {1 - (sum(cormat[.g1,] > cormat[.g1,.g2] - cf, na.rm = T) + sum(cormat[,.g2] > cormat[.g1,.g2] - cf, na.rm = T)) / y})]
-#  .d[cor < 0, bacon_check := purrr::map2_dbl(expression_gene, effect_gene,
-#                                             \(.g1, .g2) {-1 + (sum(cormat[.g1,] < cormat[.g1,.g2] + cf, na.rm = T) + sum(cormat[,.g2] < cormat[.g1,.g2] + cf, na.rm = T)) / y})]
+  .x[.i, "bacon_check"] <- purrr::map2_dbl(
+    .x$expression_gene[.i],
+    .x$effect_gene[.i],
+    \(.g1, .g2) {
+      -1 +
+        (sum(cormat[.g1, ] < cormat[.g1, .g2] + cf, na.rm = TRUE) +
+          sum(cormat[, .g2] < cormat[.g1, .g2] + cf, na.rm = TRUE)) /
+          y
+    }
+  )
 
   .comparison <- .x$bacon == .x$bacon_check
-  if (!any(!is.na(.comparison))) warning("No non-missing comparisons are available.")
-  return(all(.comparison, na.rm = T))
+  if (!any(!is.na(.comparison))) {
+    warning("No non-missing comparisons are available.")
+  }
+  return(all(.comparison, na.rm = TRUE))
 }

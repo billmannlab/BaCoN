@@ -28,20 +28,33 @@
 #' @exportClass BufferingPrediction
 methods::setClass(
   "BufferingPrediction",
-  slots = c(expression = "SummarizedExperiment", fitness = "SummarizedExperiment",
-            cell_line_metadata = "ANY", gene_metadata = "ANY",
-            correlations = "ANY", bacon_scores = "ANY"),
+  slots = c(
+    expression = "SummarizedExperiment",
+    fitness = "SummarizedExperiment",
+    cell_line_metadata = "ANY",
+    gene_metadata = "ANY",
+    correlations = "ANY",
+    bacon_scores = "ANY"
+  ),
   prototype = list(correlations = NULL, bacon_scores = NULL)
 )
 
 methods::setValidity("BufferingPrediction", function(object) {
   for (.input in list(object@expression, object@fitness)) {
     .matrix <- SummarizedExperiment::assay(.input)
-    if (!is.numeric(.matrix)) return("Expression and fitness must be numeric matrices.")
+    if (!is.numeric(.matrix)) {
+      return("Expression and fitness must be numeric matrices.")
+    }
     for (.names in dimnames(.matrix)) {
-      if (is.null(.names) || anyNA(.names) || any(!nzchar(.names)) ||
-          anyDuplicated(.names)) {
-        return("Cell-line and gene names must be non-empty, non-missing and unique.")
+      if (
+        is.null(.names) ||
+          anyNA(.names) ||
+          any(!nzchar(.names)) ||
+          anyDuplicated(.names)
+      ) {
+        return(
+          "Cell-line and gene names must be non-empty, non-missing and unique."
+        )
       }
     }
     if (is.null(rownames(.matrix)) || is.null(colnames(.matrix))) {
@@ -49,18 +62,29 @@ methods::setValidity("BufferingPrediction", function(object) {
     }
   }
 
-  if (ncol(object@expression) == 0L ||
-      !identical(colnames(object@expression), colnames(object@fitness))) {
-    return("Expression and fitness must have the same non-empty cell lines in the same order.")
+  if (
+    ncol(object@expression) == 0L ||
+      !identical(colnames(object@expression), colnames(object@fitness))
+  ) {
+    return(
+      "Expression and fitness must have the same non-empty cell lines in the same order."
+    )
   }
 
-  .expected <- list(rownames = rownames(object@expression),
-                    colnames = rownames(object@fitness))
+  .expected <- list(
+    rownames = rownames(object@expression),
+    colnames = rownames(object@fitness)
+  )
   for (.result in list(object@correlations, object@bacon_scores)) {
-    if (!is.null(.result) &&
-        (!is.matrix(.result) || !is.numeric(.result) ||
-         !identical(unname(dimnames(.result)), unname(.expected)))) {
-      return("Correlation and BaCoN results must be numeric matrices matching the expression and fitness genes.")
+    if (
+      !is.null(.result) &&
+        (!is.matrix(.result) ||
+          !is.numeric(.result) ||
+          !identical(unname(dimnames(.result)), unname(.expected)))
+    ) {
+      return(
+        "Correlation and BaCoN results must be numeric matrices matching the expression and fitness genes."
+      )
     }
   }
 
@@ -69,17 +93,28 @@ methods::setValidity("BufferingPrediction", function(object) {
 
 #' @rdname BufferingPrediction-class
 #' @export
-BufferingPrediction <- function(expression, fitness, cell_line_metadata = NULL,
-                                gene_metadata = NULL, expression_threshold = NULL,
-                                match_fitness_genes = TRUE) {
+BufferingPrediction <- function(
+  expression,
+  fitness,
+  cell_line_metadata = NULL,
+  gene_metadata = NULL,
+  expression_threshold = NULL,
+  match_fitness_genes = TRUE
+) {
   for (.matrix in list(expression = expression, fitness = fitness)) {
     if (!is.matrix(.matrix) || !is.numeric(.matrix)) {
       stop("Expression and fitness must be numeric matrices.")
     }
     for (.names in dimnames(.matrix)) {
-      if (is.null(.names) || anyNA(.names) || any(!nzchar(.names)) ||
-          anyDuplicated(.names)) {
-        stop("Cell-line and gene names must be non-empty, non-missing and unique.")
+      if (
+        is.null(.names) ||
+          anyNA(.names) ||
+          any(!nzchar(.names)) ||
+          anyDuplicated(.names)
+      ) {
+        stop(
+          "Cell-line and gene names must be non-empty, non-missing and unique."
+        )
       }
     }
     if (is.null(rownames(.matrix)) || is.null(colnames(.matrix))) {
@@ -88,7 +123,9 @@ BufferingPrediction <- function(expression, fitness, cell_line_metadata = NULL,
   }
 
   .shared <- intersect(rownames(expression), rownames(fitness))
-  if (length(.shared) == 0L) stop("Expression and fitness have no shared cell lines.")
+  if (length(.shared) == 0L) {
+    stop("Expression and fitness have no shared cell lines.")
+  }
 
   expression <- expression[.shared, , drop = FALSE]
   fitness <- fitness[.shared, , drop = FALSE]
@@ -97,25 +134,44 @@ BufferingPrediction <- function(expression, fitness, cell_line_metadata = NULL,
     expression <- expression[, .genes, drop = FALSE]
   }
   if (match_fitness_genes) {
-    fitness <- fitness[, intersect(colnames(expression), colnames(fitness)), drop = FALSE]
+    fitness <- fitness[,
+      intersect(colnames(expression), colnames(fitness)),
+      drop = FALSE
+    ]
   }
 
   .as_experiment <- function(.matrix) {
-    .experiment <- SummarizedExperiment::SummarizedExperiment(assays = list(counts = t(.matrix)))
+    .experiment <- SummarizedExperiment::SummarizedExperiment(
+      assays = list(counts = t(.matrix))
+    )
     if (!is.null(cell_line_metadata)) {
       .metadata <- as.data.frame(cell_line_metadata)
       if ("cell_line" %in% names(.metadata)) {
-        .metadata <- .metadata[match(colnames(.experiment), .metadata$cell_line), , drop = FALSE]
+        .metadata <- .metadata[
+          match(colnames(.experiment), .metadata$cell_line),
+          ,
+          drop = FALSE
+        ]
         rownames(.metadata) <- colnames(.experiment)
-        SummarizedExperiment::colData(.experiment) <- methods::as(.metadata, "DataFrame")
+        SummarizedExperiment::colData(.experiment) <- methods::as(
+          .metadata,
+          "DataFrame"
+        )
       }
     }
     if (!is.null(gene_metadata)) {
       .metadata <- as.data.frame(gene_metadata)
       if ("symbol" %in% names(.metadata)) {
-        .metadata <- .metadata[match(rownames(.experiment), .metadata$symbol), , drop = FALSE]
+        .metadata <- .metadata[
+          match(rownames(.experiment), .metadata$symbol),
+          ,
+          drop = FALSE
+        ]
         rownames(.metadata) <- rownames(.experiment)
-        SummarizedExperiment::rowData(.experiment) <- methods::as(.metadata, "DataFrame")
+        SummarizedExperiment::rowData(.experiment) <- methods::as(
+          .metadata,
+          "DataFrame"
+        )
       }
     }
     .experiment
@@ -135,6 +191,14 @@ methods::setMethod("show", "BufferingPrediction", function(object) {
   cat("  Cell lines:", ncol(object@expression), "\n")
   cat("  Expression genes:", nrow(object@expression), "\n")
   cat("  Fitness genes:", nrow(object@fitness), "\n")
-  cat("  Cell-line metadata:", if (is.null(object@cell_line_metadata)) "no" else "yes", "\n")
-  cat("  Gene metadata:", if (is.null(object@gene_metadata)) "no" else "yes", "\n")
+  cat(
+    "  Cell-line metadata:",
+    if (is.null(object@cell_line_metadata)) "no" else "yes",
+    "\n"
+  )
+  cat(
+    "  Gene metadata:",
+    if (is.null(object@gene_metadata)) "no" else "yes",
+    "\n"
+  )
 })

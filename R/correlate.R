@@ -8,17 +8,26 @@
 #' @param method Correlation method, passed to [stats::cor()].
 #' @return An updated `BufferingPrediction` object.
 #' @export
-methods::setGeneric("correlate", function(object, use = "pairwise.complete.obs",
-                                          method = "pearson") {
-  methods::standardGeneric("correlate")
-})
+methods::setGeneric(
+  "correlate",
+  function(object, use = "pairwise.complete.obs", method = "pearson") {
+    methods::standardGeneric("correlate")
+  }
+)
 
 #' @rdname correlate
 #' @export
-methods::setMethod("correlate", "BufferingPrediction",
-                   function(object, use = "pairwise.complete.obs", method = "pearson") {
-  object@correlations <- stats::cor(expression_matrix(object), fitness(object),
-                                    use = use, method = method)
-  object@bacon_scores <- NULL
-  object
-})
+methods::setMethod(
+  "correlate",
+  "BufferingPrediction",
+  function(object, use = "pairwise.complete.obs", method = "pearson") {
+    object@correlations <- stats::cor(
+      expression_matrix(object),
+      fitness(object),
+      use = use,
+      method = method
+    )
+    object@bacon_scores <- NULL
+    object
+  }
+)

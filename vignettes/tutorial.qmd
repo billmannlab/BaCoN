@@ -135,8 +135,13 @@ paralog_pairs <- sort_gene_pairs("gene1", "gene2")
 proximity_pairs <- sort_gene_pairs("gene3", "gene4")
 
 ranked <- top_predictions(prediction, pairs = 10)
-annotate_predictions(prediction, ranked, true_positive_pairs = list(paralog = paralog_pairs),
-                     proximity_pairs = proximity_pairs)
+annotate_predictions(
+  prediction,
+  ranked,
+  true_positive_pairs = list(
+    paralog = paralog_pairs),
+    proximity_pairs = proximity_pairs
+  )
 ```
 
 ## Session information

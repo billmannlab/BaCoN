@@ -11,8 +11,11 @@ test_that("dependent cell lines are removed while matrix names are preserved", {
 })
 
 test_that("invalid cell lines are removed and reported", {
-  x <- rbind(valid = c(1, 2, 3, 4), constant = c(1, 1, 1, 1),
-             missing = c(1, NA, 3, 4))
+  x <- rbind(
+    valid = c(1, 2, 3, 4),
+    constant = c(1, 1, 1, 1),
+    missing = c(1, NA, 3, 4)
+  )
 
   expect_output(result <- remove_dependent_cell_lines(x), "non-finite values")
   expect_identical(result, x["valid", , drop = FALSE])
@@ -20,6 +23,8 @@ test_that("invalid cell lines are removed and reported", {
 })
 
 test_that("cell lines must not outnumber genes", {
-  expect_error(remove_dependent_cell_lines(matrix(1, 3, 2)),
-               "at least as many columns as rows")
+  expect_error(
+    remove_dependent_cell_lines(matrix(1, 3, 2)),
+    "at least as many columns as rows"
+  )
 })

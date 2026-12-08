@@ -10,32 +10,50 @@
 #' @param gene_column Name of the gene identifier column.
 #' @return An updated `BufferingPrediction` object.
 #' @export
-methods::setGeneric("combat", function(object, method, axis = c("cell_lines", "genes"),
-                                       cell_line_column = "cell_line", gene_column = "symbol") {
-  methods::standardGeneric("combat")
-})
+methods::setGeneric(
+  "combat",
+  function(
+    object,
+    method,
+    axis = c("cell_lines", "genes"),
+    cell_line_column = "cell_line",
+    gene_column = "symbol"
+  ) {
+    methods::standardGeneric("combat")
+  }
+)
 
 #' @rdname combat
 #' @export
-methods::setMethod("combat", "BufferingPrediction",
-                   function(object, method, axis = c("cell_lines", "genes"),
-                            cell_line_column = "cell_line", gene_column = "symbol") {
-  axis <- match.arg(axis)
+methods::setMethod(
+  "combat",
+  "BufferingPrediction",
+  function(
+    object,
+    method,
+    axis = c("cell_lines", "genes"),
+    cell_line_column = "cell_line",
+    gene_column = "symbol"
+  ) {
+    axis <- match.arg(axis)
 
-  for (.slot in c("expression", "fitness")) {
-    .input <- methods::slot(object, .slot)
-    .corrected <- combat_correction(
-      t(SummarizedExperiment::assay(.input)), method, axis,
-      cell_line_covariates = object@cell_line_metadata,
-      cell_line_column = cell_line_column,
-      gene_covariates = object@gene_metadata,
-      gene_column = gene_column
-    )
-    SummarizedExperiment::assay(.input) <- t(.corrected)
-    methods::slot(object, .slot) <- .input
+    for (.slot in c("expression", "fitness")) {
+      .input <- methods::slot(object, .slot)
+      .corrected <- combat_correction(
+        t(SummarizedExperiment::assay(.input)),
+        method,
+        axis,
+        cell_line_covariates = object@cell_line_metadata,
+        cell_line_column = cell_line_column,
+        gene_covariates = object@gene_metadata,
+        gene_column = gene_column
+      )
+      SummarizedExperiment::assay(.input) <- t(.corrected)
+      methods::slot(object, .slot) <- .input
+    }
+
+    object@correlations <- NULL
+    object@bacon_scores <- NULL
+    object
   }
-
-  object@correlations <- NULL
-  object@bacon_scores <- NULL
-  object
-})
+)

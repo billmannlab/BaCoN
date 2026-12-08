@@ -38,9 +38,9 @@ sort_gene_pairs <- function(
     )
   }
 
-  return(switch(
+  switch(
     as.character(invert),
     "TRUE" = paste(pmax(g1, g2), pmin(g1, g2), sep = sep),
     "FALSE" = paste(pmin(g1, g2), pmax(g1, g2), sep = sep)
-  ))
+  )
 }
