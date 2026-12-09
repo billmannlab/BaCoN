@@ -1,14 +1,17 @@
 #' Buffering prediction inputs
 #'
 #' Store expression and fitness as SummarizedExperiment objects aligned to their
-#' shared cell lines. Input matrices have cell lines as rows and genes as columns;
-#' stored assays have genes as rows and cell lines as columns. By default, fitness genes are
+#' shared cell lines. Input matrices have cell lines as rows and genes as
+#' columns; stored assays have genes as rows and cell lines as columns. By
+#' default, fitness genes are
 #' restricted to those present in expression, in expression-gene order. Metadata
 #' is retained as supplied and, when identifier columns are available, aligned
 #' to each experiment's rows and columns.
 #'
-#' @param expression,fitness Numeric matrices with unique cell-line and gene names.
-#' @param cell_line_metadata,gene_metadata Optional metadata for later correction.
+#' @param expression,fitness Numeric matrices with unique cell-line and gene
+#'   names.
+#' @param cell_line_metadata,gene_metadata Optional metadata for later
+#'   correction.
 #'   A `cell_line` column aligns cell-line metadata to `colData()`; a `symbol`
 #'   column aligns gene metadata to `rowData()`. The first match is used for
 #'   duplicate identifiers, and unmatched identifiers have missing metadata.
@@ -19,12 +22,22 @@
 #'   expression after threshold filtering, in expression-gene order. If `FALSE`,
 #'   retain all fitness genes in their original order.
 #' @return A `BufferingPrediction` object.
-#' @slot expression Expression SummarizedExperiment aligned to shared cell lines.
+#' @examples
+#' cells <- paste0("cell", 1:3)
+#' genes <- c("gene1", "gene2")
+#' expression <- matrix(1:6, 3, dimnames = list(cells, genes))
+#' fitness <- matrix(6:1, 3, dimnames = list(rev(cells), genes))
+#' object <- BufferingPrediction(expression, fitness)
+#' expression_matrix(object)
+#' fitness(object)
+#' @slot expression Expression SummarizedExperiment aligned to shared cell
+#'   lines.
 #' @slot fitness Fitness SummarizedExperiment aligned to shared cell lines.
 #' @slot cell_line_metadata Optional cell-line metadata.
 #' @slot gene_metadata Optional gene metadata.
 #' @slot correlations Correlation matrix, or `NULL` if not computed.
 #' @slot bacon_scores BaCoN score matrix, or `NULL` if not computed.
+#' @importClassesFrom SummarizedExperiment SummarizedExperiment
 #' @exportClass BufferingPrediction
 methods::setClass(
   "BufferingPrediction",
@@ -67,7 +80,10 @@ methods::setValidity("BufferingPrediction", function(object) {
       !identical(colnames(object@expression), colnames(object@fitness))
   ) {
     return(
-      "Expression and fitness must have the same non-empty cell lines in the same order."
+      paste0(
+        "Expression and fitness must have the same non-empty cell lines ",
+        "in the same order."
+      )
     )
   }
 
@@ -79,11 +95,14 @@ methods::setValidity("BufferingPrediction", function(object) {
     if (
       !is.null(.result) &&
         (!is.matrix(.result) ||
-          !is.numeric(.result) ||
-          !identical(unname(dimnames(.result)), unname(.expected)))
+           !is.numeric(.result) ||
+           !identical(unname(dimnames(.result)), unname(.expected)))
     ) {
       return(
-        "Correlation and BaCoN results must be numeric matrices matching the expression and fitness genes."
+        paste0(
+          "Correlation and BaCoN results must be numeric matrices matching ",
+          "the expression and fitness genes."
+        )
       )
     }
   }

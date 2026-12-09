@@ -7,7 +7,8 @@
 #' implementation for matrix inputs.
 #'
 #' @param input_matrix A numeric correlation matrix with row and column names,
-#'   or, for `BaCoN()`, a `BufferingPrediction` object with computed correlations.
+#'   or, for `BaCoN()`, a `BufferingPrediction` object with computed
+#'   correlations.
 #' @param cf Correction factor used when comparing correlation values.
 #'   Defaults to 0.05.
 #' @param verbose Whether to show progress for `BaCoN_slow()`. Accepted for
@@ -48,7 +49,7 @@ methods::setMethod(
     cf = 0.05,
     verbose = TRUE
   ) {
-    output <- .Call(`_BaCoN_fast_bacon_cpp`, input_matrix, cf)
+    output <- .Call(`_CRISPRBaCoN_bacon_cpp`, input_matrix, cf)
     dimnames(output) <- dimnames(input_matrix)
     attr(output, "BaCoN_attributes") <- list(
       y = nrow(input_matrix) + ncol(input_matrix)
@@ -91,5 +92,5 @@ BaCoN_slow <- function(input_matrix, cf = 0.05, verbose = TRUE) {
 
   attr(output, "BaCoN_attributes") <- list(y = .y)
 
-  return(output)
+  output
 }

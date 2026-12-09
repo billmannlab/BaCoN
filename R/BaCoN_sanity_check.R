@@ -27,7 +27,7 @@ BaCoN_sanity_check <- function(
   cf = 0.05,
   n = min(1000, nrow(cormat), ncol(cormat))
 ) {
-  y <- sum(dim(cormat)[1:2])
+  y <- sum(dim(cormat)[seq_len(2)])
 
   .x <- data.frame(
     expression_gene = sample(rownames(cormat), n),
@@ -49,7 +49,7 @@ BaCoN_sanity_check <- function(
     \(.g1, .g2) {
       1 -
         (sum(cormat[.g1, ] > cormat[.g1, .g2] - cf, na.rm = TRUE) +
-          sum(cormat[, .g2] > cormat[.g1, .g2] - cf, na.rm = TRUE)) /
+           sum(cormat[, .g2] > cormat[.g1, .g2] - cf, na.rm = TRUE)) /
           y
     }
   )
@@ -62,7 +62,7 @@ BaCoN_sanity_check <- function(
     \(.g1, .g2) {
       -1 +
         (sum(cormat[.g1, ] < cormat[.g1, .g2] + cf, na.rm = TRUE) +
-          sum(cormat[, .g2] < cormat[.g1, .g2] + cf, na.rm = TRUE)) /
+           sum(cormat[, .g2] < cormat[.g1, .g2] + cf, na.rm = TRUE)) /
           y
     }
   )
@@ -71,5 +71,5 @@ BaCoN_sanity_check <- function(
   if (!any(!is.na(.comparison))) {
     warning("No non-missing comparisons are available.")
   }
-  return(all(.comparison, na.rm = TRUE))
+  all(.comparison, na.rm = TRUE)
 }

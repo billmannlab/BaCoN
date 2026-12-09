@@ -24,3 +24,11 @@ following the BaCoN manuscript's transposed-matrix workflow. The returned
 object retains the original dimension names; for PCA these identify the
 transformed coordinates rather than the original cell-line measurements.
 }
+\examples{
+set.seed(42)
+x <- matrix(rnorm(80), 8,
+  dimnames = list(paste0("cell", 1:8), paste0("gene", 1:10)))
+object <- BufferingPrediction(x, x)
+whitened <- whiten_input(object)
+dim(expression_matrix(whitened))
+}

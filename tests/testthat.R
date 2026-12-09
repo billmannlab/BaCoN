@@ -1,4 +1,4 @@
 library(testthat)
-library(BaCoN)
+library(CRISPRBaCoN)
 
-test_check("BaCoN")
+test_check("CRISPRBaCoN")

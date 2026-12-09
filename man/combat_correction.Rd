@@ -41,3 +41,15 @@ assigned \code{"Unknown"}.
 \description{
 Apply \code{\link[sva:ComBat]{sva::ComBat()}} using cell-line or gene covariates as batch labels.
 }
+\examples{
+set.seed(42)
+x <- matrix(rnorm(80), 8,
+  dimnames = list(paste0("cell", 1:8), paste0("gene", 1:10)))
+metadata <- data.table::data.table(
+  cell_line = rownames(x), batch = rep(c("a", "b"), each = 4)
+)
+corrected <- combat_correction(
+  x, method = "batch", cell_line_covariates = metadata
+)
+dim(corrected)
+}

@@ -39,7 +39,7 @@ test_that("stored experiments align assays and metadata", {
   inputs <- make_prediction_inputs()
   inputs$fitness <- inputs$fitness[-1, , drop = FALSE]
   inputs$cell_metadata <- inputs$cell_metadata[6:1]
-  inputs$gene_metadata <- unique(inputs$gene_metadata)[.N:1]
+  inputs$gene_metadata <- unique(inputs$gene_metadata)[rev(seq_len(.N))]
   object <- make_prediction(inputs)
   shared <- intersect(rownames(inputs$expression), rownames(inputs$fitness))
 
@@ -65,8 +65,7 @@ test_that("stored experiments align assays and metadata", {
   )
 })
 
-test_that(
-  "constructor aligns shared cell lines and preserves genes and metadata", {
+test_that("constructor aligns cell lines, genes and metadata", {
   inputs <- make_prediction_inputs()
   inputs$fitness <- inputs$fitness[-1, , drop = FALSE]
   object <- make_prediction(inputs)
@@ -160,8 +159,7 @@ test_that("constructor rejects invalid matrices and identifiers", {
   expect_error(make_prediction(inputs), "no shared cell lines")
 })
 
-test_that(
-  "correlations and BaCoN update the object and preserve matrix behavior", {
+test_that("correlations and BaCoN preserve matrix behavior", {
   object <- make_prediction(make_prediction_inputs())
   expect_error(BaCoN(object, verbose = FALSE), "call correlate")
   correlated <- correlate(object, method = "spearman")

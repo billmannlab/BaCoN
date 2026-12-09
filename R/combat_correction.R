@@ -17,6 +17,17 @@
 #' @return A batch-corrected matrix in the original orientation, or `NULL` for
 #'   an unsupported gene correction method. Missing gene batch labels are
 #'   assigned `"Unknown"`.
+#' @examples
+#' set.seed(42)
+#' x <- matrix(rnorm(80), 8,
+#'   dimnames = list(paste0("cell", 1:8), paste0("gene", 1:10)))
+#' metadata <- data.table::data.table(
+#'   cell_line = rownames(x), batch = rep(c("a", "b"), each = 4)
+#' )
+#' corrected <- combat_correction(
+#'   x, method = "batch", cell_line_covariates = metadata
+#' )
+#' dim(corrected)
 #' @import data.table
 #' @importFrom stringr str_c
 #' @export combat_correction
@@ -58,18 +69,18 @@ combat_correction <- function(
 
   if (method %in% c("chromosome", "chromosome_arm")) {
     .batch <- dplyr::distinct(gene_covariates[,
-      .SD,
-      .SDcols = c(gene_column, method)
-    ])
+                                .SD,
+                                .SDcols = c(gene_column, method)
+                              ])
     .batch <- .batch[colnames(matrix), on = gene_column]
     data.table::setnames(.batch, method, "batch")
-    .batch[is.na(batch), batch := "Unknown"]
+    data.table::set(.batch, which(is.na(.batch[["batch"]])), "batch", "Unknown")
 
     if (.batch[, any(duplicated(get(gene_column)))]) {
       warning(str_c("Duplicated genes in batch information!"))
     }
 
     .batch <- .batch[, get("batch")]
-    return(sva::ComBat(matrix, batch = .batch))
+    sva::ComBat(matrix, batch = .batch)
   }
 }

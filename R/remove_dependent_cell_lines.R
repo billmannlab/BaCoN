@@ -8,6 +8,9 @@
 #' @param tolerance Relative eigenvalue threshold for detecting dependencies.
 #' @param verbose Whether to print the removed cell lines and their reasons.
 #' @return A matrix containing the retained cell lines in their original order.
+#' @examples
+#' x <- rbind(a = c(1, 2, 3, 4), b = c(2, 4, 6, 8), c = c(1, 4, 2, 3))
+#' remove_dependent_cell_lines(x, verbose = FALSE)
 #' @export
 remove_dependent_cell_lines <- \(x, tolerance = 1e-10, verbose = TRUE) {
   if (nrow(x) > ncol(x)) {
@@ -57,7 +60,7 @@ remove_dependent_cell_lines <- \(x, tolerance = 1e-10, verbose = TRUE) {
   }
 
   if (verbose && nrow(removed) > 0) {
-    print(removed, row.names = FALSE)
+    message(sprintf("%s: %s\n", removed$cell_line, removed$reason))
   }
-  return(t(x))
+  t(x)
 }

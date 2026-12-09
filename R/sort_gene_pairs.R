@@ -9,7 +9,8 @@
 #' @param pairs Character vector of gene-pair strings. Supply this instead of
 #'   `g1` and `g2`.
 #' @param pair_sep Separator used in the input pair strings.
-#' @param invert Whether to sort genes in descending rather than ascending order.
+#' @param invert Whether to sort genes in descending rather than ascending
+#' order.
 #'
 #' @returns A character vector of sorted gene-pair strings.
 #' @examples
@@ -28,7 +29,9 @@ sort_gene_pairs <- function(
   stopifnot("invert needs to be logical." = is.logical(invert))
 
   if (!missing(pairs)) {
-    stopifnot("Provide either pairs or g1 and g2." = missing(g1) && missing(g2))
+    stopifnot(
+      "Provide either pairs or g1 and g2." = missing(g1) && missing(g2)
+    )
     g1 <- stringr::str_split_i(pairs, pattern = pair_sep, 1)
     g2 <- stringr::str_split_i(pairs, pattern = pair_sep, 2)
   } else {

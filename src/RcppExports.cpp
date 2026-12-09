@@ -10,15 +10,15 @@ Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
 Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
-// fast_bacon_cpp
-Rcpp::NumericMatrix fast_bacon_cpp(Rcpp::NumericMatrix input, double cf);
-RcppExport SEXP _BaCoN_fast_bacon_cpp(SEXP inputSEXP, SEXP cfSEXP) {
+// bacon_cpp
+Rcpp::NumericMatrix bacon_cpp(Rcpp::NumericMatrix input, double cf);
+RcppExport SEXP _CRISPRBaCoN_bacon_cpp(SEXP inputSEXP, SEXP cfSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type input(inputSEXP);
     Rcpp::traits::input_parameter< double >::type cf(cfSEXP);
-    rcpp_result_gen = Rcpp::wrap(fast_bacon_cpp(input, cf));
+    rcpp_result_gen = Rcpp::wrap(bacon_cpp(input, cf));
     return rcpp_result_gen;
 END_RCPP
 }

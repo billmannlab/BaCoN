@@ -39,3 +39,14 @@ An updated \code{BufferingPrediction} object.
 Apply \code{\link[=combat_correction]{combat_correction()}} to both matrices using the stored metadata.
 Previously computed correlations and BaCoN scores are cleared.
 }
+\examples{
+set.seed(42)
+x <- matrix(rnorm(80), 8,
+  dimnames = list(paste0("cell", 1:8), paste0("gene", 1:10)))
+metadata <- data.table::data.table(
+  cell_line = rownames(x), batch = rep(c("a", "b"), each = 4)
+)
+object <- BufferingPrediction(x, x, cell_line_metadata = metadata)
+corrected <- combat(object, method = "batch")
+expression_matrix(corrected)
+}

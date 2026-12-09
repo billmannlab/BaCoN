@@ -36,3 +36,13 @@ The requested matrix, or \code{NULL} for results not yet computed.
 \description{
 Access buffering prediction data and results
 }
+\examples{
+x <- matrix(1:12, 4,
+  dimnames = list(paste0("cell", 1:4), paste0("gene", 1:3)))
+object <- BufferingPrediction(x, x)
+expression_matrix(object)
+fitness(object)
+bacon_scores(object)
+object <- correlate(object)
+correlations(object)
+}

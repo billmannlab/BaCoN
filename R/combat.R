@@ -9,6 +9,16 @@
 #' @param cell_line_column Name of the cell-line identifier column.
 #' @param gene_column Name of the gene identifier column.
 #' @return An updated `BufferingPrediction` object.
+#' @examples
+#' set.seed(42)
+#' x <- matrix(rnorm(80), 8,
+#'   dimnames = list(paste0("cell", 1:8), paste0("gene", 1:10)))
+#' metadata <- data.table::data.table(
+#'   cell_line = rownames(x), batch = rep(c("a", "b"), each = 4)
+#' )
+#' object <- BufferingPrediction(x, x, cell_line_metadata = metadata)
+#' corrected <- combat(object, method = "batch")
+#' expression_matrix(corrected)
 #' @export
 methods::setGeneric(
   "combat",

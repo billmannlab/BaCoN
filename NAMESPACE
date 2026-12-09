@@ -28,6 +28,7 @@ exportMethods(fitness)
 exportMethods(top_predictions)
 exportMethods(whiten_input)
 import(data.table)
+importClassesFrom(SummarizedExperiment,SummarizedExperiment)
 importFrom(Rcpp,evalCpp)
 importFrom(purrr,
   imap,
@@ -43,4 +44,4 @@ importFrom(stringr,
   str_glue,
   str_split_i
 )
-useDynLib(BaCoN, .registration = TRUE)
+useDynLib(CRISPRBaCoN, .registration = TRUE)

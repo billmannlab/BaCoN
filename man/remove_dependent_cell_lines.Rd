@@ -21,3 +21,7 @@ A matrix containing the retained cell lines in their original order.
 Remove cell lines with non-finite values, zero or non-finite standard
 deviation, or linear dependencies detected in the covariance matrix.
 }
+\examples{
+x <- rbind(a = c(1, 2, 3, 4), b = c(2, 4, 6, 8), c = c(1, 4, 2, 3))
+remove_dependent_cell_lines(x, verbose = FALSE)
+}

@@ -9,6 +9,13 @@
 #' @param method Whitening method: `"ZCA"`, `"ZCA-cor"`, `"PCA"`,
 #'   `"PCA-cor"`, or `"Cholesky"`.
 #' @return An updated `BufferingPrediction` object.
+#' @examples
+#' set.seed(42)
+#' x <- matrix(rnorm(80), 8,
+#'   dimnames = list(paste0("cell", 1:8), paste0("gene", 1:10)))
+#' object <- BufferingPrediction(x, x)
+#' whitened <- whiten_input(object)
+#' dim(expression_matrix(whitened))
 #' @export
 methods::setGeneric("whiten_input", function(object, method = "Cholesky") {
   methods::standardGeneric("whiten_input")

@@ -1,8 +1,8 @@
-Package: BaCoN
+Package: CRISPRBaCoN
 Title: Balanced Correlation Network for Predicting Gene Buffering
 Version: 0.99.0
 Authors@R: 
-    person("Thomas", "Rohde", email = "thomas.rohde@uni-bonn.de",
+    person("Thomas", "Rohde", email = "trohde.bioinformatics@gmail.com",
            role = c("aut", "cre"), comment = c(ORCID = "0009-0004-5159-4635"))
 Description: Computes balanced correlation networks from gene expression and
     fitness data to help predict gene buffering relationships. Provides tools
@@ -10,6 +10,7 @@ Description: Computes balanced correlation networks from gene expression and
 biocViews: GeneExpression, NetworkInference, FunctionalPrediction, CRISPR, FunctionalGenomics
 License: MIT + file LICENSE
 Encoding: UTF-8
+SystemRequirements: Quarto command line tool
 Roxygen: list(markdown = TRUE)
 Imports: 
     data.table,
@@ -32,6 +33,6 @@ Suggests:
     quarto,
     rmarkdown,
     testthat (>= 3.0.0)
-VignetteBuilder: quarto, knitr
+VignetteBuilder: quarto
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.2

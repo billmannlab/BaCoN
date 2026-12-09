@@ -12,7 +12,8 @@ use a small simulated dataset to follow the workflow from measurements to
 candidate gene pairs. The data are illustrative, not biological predictions.
 
 ```{r}
-library(BaCoN)
+#| label: load-package
+library(CRISPRBaCoN)
 ```
 
 ## Prepare the data
@@ -22,6 +23,7 @@ and put them in the same order before calculating correlations. With real data,
 also consider appropriate quality control and gene filtering for your analysis.
 
 ```{r}
+#| label: prepare-data
 set.seed(42)
 cell_lines <- paste0("cell", 1:50)
 
@@ -50,6 +52,7 @@ missing measurements; correlations that cannot be computed remain missing.
 BaCoN requires row and column names and preserves them in its output.
 
 ```{r}
+#| label: calculate-scores
 correlations <- cor(expression, fitness, use = "pairwise.complete.obs")
 scores <- BaCoN(correlations, verbose = FALSE)
 
@@ -67,6 +70,7 @@ Combine the two matrices to retain both the original correlation and the BaCoN
 score. Here we show the highest positive scores; ties may occur.
 
 ```{r}
+#| label: rank-pairs
 indices <- which(!is.na(scores) & scores > 0, arr.ind = TRUE)
 predictions <- data.frame(
   expression_gene = rownames(scores)[indices[, 1]],
@@ -74,7 +78,9 @@ predictions <- data.frame(
   correlation = correlations[indices],
   BaCoN = scores[indices]
 )
-predictions <- predictions[order(-predictions$BaCoN, -predictions$correlation), ]
+predictions <- predictions[
+  order(-predictions$BaCoN, -predictions$correlation),
+]
 head(predictions, 10)
 ```
 
@@ -85,6 +91,7 @@ head(predictions, 10)
 original calculation. This is a calculation check, not biological validation.
 
 ```{r}
+#| label: check-scores
 set.seed(42)
 BaCoN_sanity_check(correlations, scores, n = 4)
 ```
@@ -93,12 +100,13 @@ BaCoN_sanity_check(correlations, scores, n = 4)
 
 `BufferingPrediction()` keeps the input matrices and their results together.
 It aligns shared cell lines in expression-matrix order and retains fitness genes
-also present in expression. This example uses more genes than cell lines so that the covariance
-matrix used for whitening can be full rank.
+also present in expression. This example uses more genes than cell lines so
+that the covariance matrix used for whitening can be full rank.
 Set `match_fitness_genes = FALSE` to retain all fitness genes in their original
 order when the expression and fitness gene sets should be independent.
 
 ```{r}
+#| label: object-workflow
 set.seed(43)
 cells <- paste0("cell", 1:6)
 expression_input <- matrix(rnorm(6 * 12), nrow = 6,
@@ -128,9 +136,10 @@ or ComBat again clears previously computed correlations and scores, so run
 data. Use `annotate_predictions()` to add paralog, proximity, and coexpression
 flags. The pair lists below are illustrative and do not represent real
 annotations. The cumulative FDR estimate uses these annotations and
-coexpression, so it is also illustrative. Set `include_FDR = FALSE` to omit it.
+coexpression, so it is also illustrative. Set `include_fdr = FALSE` to omit it.
 
 ```{r}
+#| label: annotate-predictions
 paralog_pairs <- sort_gene_pairs("gene1", "gene2")
 proximity_pairs <- sort_gene_pairs("gene3", "gene4")
 
@@ -138,14 +147,14 @@ ranked <- top_predictions(prediction, pairs = 10)
 annotate_predictions(
   prediction,
   ranked,
-  true_positive_pairs = list(
-    paralog = paralog_pairs),
-    proximity_pairs = proximity_pairs
-  )
+  true_positive_pairs = list(paralog = paralog_pairs),
+  proximity_pairs = proximity_pairs
+)
 ```
 
 ## Session information
 
 ```{r}
+#| label: session-information
 sessionInfo()
 ```

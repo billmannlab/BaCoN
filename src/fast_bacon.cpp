@@ -3,7 +3,7 @@
 #include <vector>
 
 // [[Rcpp::export]]
-Rcpp::NumericMatrix fast_bacon_cpp(Rcpp::NumericMatrix input, double cf) {
+Rcpp::NumericMatrix bacon_cpp(Rcpp::NumericMatrix input, double cf) {
   const int nr = input.nrow();
   const int nc = input.ncol();
   const double y = static_cast<double>(nr) + nc;

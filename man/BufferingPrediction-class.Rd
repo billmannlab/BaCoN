@@ -16,9 +16,11 @@ BufferingPrediction(
 )
 }
 \arguments{
-\item{expression, fitness}{Numeric matrices with unique cell-line and gene names.}
+\item{expression, fitness}{Numeric matrices with unique cell-line and gene
+names.}
 
-\item{cell_line_metadata, gene_metadata}{Optional metadata for later correction.
+\item{cell_line_metadata, gene_metadata}{Optional metadata for later
+correction.
 A \code{cell_line} column aligns cell-line metadata to \code{colData()}; a \code{symbol}
 column aligns gene metadata to \code{rowData()}. The first match is used for
 duplicate identifiers, and unmatched identifiers have missing metadata.}
@@ -36,8 +38,9 @@ A \code{BufferingPrediction} object.
 }
 \description{
 Store expression and fitness as SummarizedExperiment objects aligned to their
-shared cell lines. Input matrices have cell lines as rows and genes as columns;
-stored assays have genes as rows and cell lines as columns. By default, fitness genes are
+shared cell lines. Input matrices have cell lines as rows and genes as
+columns; stored assays have genes as rows and cell lines as columns. By
+default, fitness genes are
 restricted to those present in expression, in expression-gene order. Metadata
 is retained as supplied and, when identifier columns are available, aligned
 to each experiment's rows and columns.
@@ -45,7 +48,8 @@ to each experiment's rows and columns.
 \section{Slots}{
 
 \describe{
-\item{\code{expression}}{Expression SummarizedExperiment aligned to shared cell lines.}
+\item{\code{expression}}{Expression SummarizedExperiment aligned to shared cell
+lines.}
 
 \item{\code{fitness}}{Fitness SummarizedExperiment aligned to shared cell lines.}
 
@@ -58,3 +62,12 @@ to each experiment's rows and columns.
 \item{\code{bacon_scores}}{BaCoN score matrix, or \code{NULL} if not computed.}
 }}
 
+\examples{
+cells <- paste0("cell", 1:3)
+genes <- c("gene1", "gene2")
+expression <- matrix(1:6, 3, dimnames = list(cells, genes))
+fitness <- matrix(6:1, 3, dimnames = list(rev(cells), genes))
+object <- BufferingPrediction(expression, fitness)
+expression_matrix(object)
+fitness(object)
+}

@@ -2,6 +2,15 @@
 #'
 #' @param object A `BufferingPrediction` object.
 #' @return The requested matrix, or `NULL` for results not yet computed.
+#' @examples
+#' x <- matrix(1:12, 4,
+#'   dimnames = list(paste0("cell", 1:4), paste0("gene", 1:3)))
+#' object <- BufferingPrediction(x, x)
+#' expression_matrix(object)
+#' fitness(object)
+#' bacon_scores(object)
+#' object <- correlate(object)
+#' correlations(object)
 #' @export
 methods::setGeneric("expression_matrix", function(object) {
   methods::standardGeneric("expression_matrix")

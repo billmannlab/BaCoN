@@ -12,7 +12,8 @@ correlate(object, use = "pairwise.complete.obs", method = "pearson")
 \arguments{
 \item{object}{A \code{BufferingPrediction} object.}
 
-\item{use}{Method for handling missing observations, passed to \code{\link[stats:cor]{stats::cor()}}.}
+\item{use}{Method for handling missing observations, passed to
+\code{\link[stats:cor]{stats::cor()}}.}
 
 \item{method}{Correlation method, passed to \code{\link[stats:cor]{stats::cor()}}.}
 }
@@ -22,4 +23,15 @@ An updated \code{BufferingPrediction} object.
 \description{
 Compute correlations between expression genes and fitness genes across
 aligned cell lines. Previously computed BaCoN scores are cleared.
+}
+\examples{
+cells <- paste0("cell", 1:4)
+genes <- c("gene1", "gene2")
+expression <- matrix(c(1, 2, 3, 4, 2, 4, 1, 3), 4,
+  dimnames = list(cells, genes))
+fitness <- matrix(c(4, 3, 2, 1, 1, 3, 4, 2), 4,
+  dimnames = list(cells, genes))
+object <- BufferingPrediction(expression, fitness)
+object <- correlate(object)
+correlations(object)
 }

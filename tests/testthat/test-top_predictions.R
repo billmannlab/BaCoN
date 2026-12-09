@@ -50,7 +50,7 @@ test_that("predictions can be annotated with cumulative FDR", {
         predictions,
         true_positive_pairs = list(paralog = "A;C"),
         proximity_pairs = "B;C",
-        include_FDR = FALSE
+        include_fdr = FALSE
       ))
   )
   expect_error(
@@ -83,7 +83,7 @@ test_that("reference sets protect overlapping false positives and self-pairs", {
     predictions,
     true_positive_pairs = list(ensembl = "A;C"),
     proximity_pairs = c("A;C", "B;C", "C;C"),
-    count_self_pairs_as_true_positive = FALSE,
+    count_self_pairs_as_positive = FALSE,
     coex_z_score = 0
   )
   expect_identical(alternative$true_positive, c(TRUE, FALSE, FALSE))
